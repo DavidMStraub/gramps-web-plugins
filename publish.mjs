@@ -1,6 +1,6 @@
 // Adds a built plugin to a mirror directory, for testing a local mirror.
 //
-// Usage: node publish.mjs <mirror dir> <plugin dir> <owner/repo> [<tag>]
+// Usage: gramps-web-plugin publish <mirror dir> <plugin dir> <owner/repo> [<tag>]
 //
 // The tag defaults to "v" and the manifest's version. A hash of the
 // plugin's files stands in for the commit.
@@ -12,7 +12,7 @@ import {publishRelease} from './mirror.mjs'
 const [mirrorDir, pluginDir, repo, tagArg] = process.argv.slice(2)
 if (!mirrorDir || !pluginDir || !repo) {
   console.error(
-    'Usage: node publish.mjs <mirror dir> <plugin dir> <owner/repo> [<tag>]'
+    'Usage: gramps-web-plugin publish <mirror dir> <plugin dir> <owner/repo> [<tag>]'
   )
   process.exit(1)
 }

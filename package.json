@@ -1,9 +1,36 @@
 {
-  "name": "gramps-web-plugins",
-  "private": true,
-  "type": "module",
+  "name": "@gramps-web/plugin-tools",
+  "version": "0.1.0",
+  "description": "Check Gramps Web plugins and build plugin mirrors",
   "license": "MIT",
+  "type": "module",
+  "bin": {
+    "gramps-web-plugin": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "check.mjs",
+    "publish.mjs",
+    "serve.mjs",
+    "mirror.mjs",
+    "plan.mjs",
+    "publish-all.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
   "dependencies": {
     "es-module-lexer": "^1.7.0"
-  }
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  },
+  "keywords": [
+    "gramps",
+    "gramps-web",
+    "genealogy",
+    "plugin"
+  ]
 }

@@ -105,13 +105,20 @@ window.grampsjsConfig = {
 Gramps Web loads plugins only from the mirrors in its config. The build
 job can only read public plugin repositories.
 
-## Testing locally
+## Checking and testing locally
+
+The checks are on npm as `@gramps-web/plugin-tools`. In a plugin built
+from the template, `npm run check` runs them; elsewhere, after building:
 
 ```sh
-npm ci
-node check.mjs ../my-plugin                         # after building it
-node publish.mjs out ../my-plugin owner/my-plugin
-node serve.mjs out 8003
+npx @gramps-web/plugin-tools check ../my-plugin
+```
+
+To try a mirror locally:
+
+```sh
+npx @gramps-web/plugin-tools publish out ../my-plugin owner/my-plugin
+npx @gramps-web/plugin-tools serve out 8003
 ```
 
 With `pluginMirrors: [{name: 'Local', url: 'http://localhost:8003'}]`, a

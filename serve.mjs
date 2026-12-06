@@ -1,13 +1,13 @@
 // Serves a mirror directory with CORS, for testing a local mirror
 //
-// Usage: node serve.mjs <mirror dir> [<port>]
+// Usage: gramps-web-plugin serve <mirror dir> [<port>]
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {extname, join, resolve, sep} from 'node:path'
 
 const [dirArg, portArg] = process.argv.slice(2)
 if (!dirArg) {
-  console.error('Usage: node serve.mjs <mirror dir> [<port>]')
+  console.error('Usage: gramps-web-plugin serve <mirror dir> [<port>]')
   process.exit(1)
 }
 const root = resolve(dirArg)
