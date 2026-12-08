@@ -25,6 +25,10 @@ on:
         description: Custom domain of the mirror's GitHub Pages site
         type: string
         default: ''
+      homepage:
+        description: An https address the mirror's root page leads to, such as documentation about plugins
+        type: string
+        default: ''
       tools-repository:
         description: Repository with this workflow's scripts
         type: string
@@ -175,6 +179,26 @@ jobs:
           touch site/.nojekyll
           if [ -n "$CNAME" ]; then printf '%s\n' "$CNAME" > site/CNAME; fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Lead the root page to the homepage
+        env:
+          HOMEPAGE: ${{ inputs.homepage }}
+        run: |
+          if [ -z "$HOMEPAGE" ]; then
+            rm -f site/index.html
+            exit 0
+          fi
+          if ! printf '%s' "$HOMEPAGE" | grep -Eq '^https://[^"<>[:space:]]+$'; then
+            echo "The homepage must be an https address: $HOMEPAGE"
+            exit 1
+          fi
+          printf '%s\n' \
+            '<!doctype html>' \
+            '<meta charset="utf-8">' \
+            '<title>Gramps Web plugins</title>' \
+            "<meta http-equiv=\"refresh\" content=\"0; url=$HOMEPAGE\">" \
+            "<link rel=\"canonical\" href=\"$HOMEPAGE\">" \
+            "<p><a href=\"$HOMEPAGE\">Gramps Web plugins</a></p>" \
+            > site/index.html
       - name: Push the site
         if: ${{ !inputs.dry-run }}
         run: |

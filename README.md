@@ -114,6 +114,7 @@ jobs:
     with:
       allow-prereleases: false
       # cname: plugins.example.org
+      # homepage: https://example.org/plugins  # where the root page leads
 ```
 
 After the first run, choose the `gh-pages` branch under Settings → Pages.

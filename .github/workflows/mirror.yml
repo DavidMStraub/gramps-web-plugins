@@ -1,7 +1,8 @@
 # Publishes the releases of the plugins in plugins.yaml, with the workflow
 # and scripts of the same commit. Runs hourly to pick up new releases. Set
-# the repository variable MIRROR_CNAME to the mirror's custom domain; copies
-# for testing leave it unset.
+# the repository variables MIRROR_CNAME to the mirror's custom domain and
+# MIRROR_HOMEPAGE to the page its root address leads to; copies for testing
+# leave them unset.
 name: Mirror
 
 on:
@@ -22,5 +23,6 @@ jobs:
       contents: write
     with:
       cname: ${{ vars.MIRROR_CNAME }}
+      homepage: ${{ vars.MIRROR_HOMEPAGE }}
       tools-repository: ${{ github.repository }}
       tools-ref: ${{ github.sha }}
