@@ -140,3 +140,10 @@ npx @gramps-web/plugin-tools serve out 8003
 
 With `pluginMirrors: [{name: 'Local', url: 'http://localhost:8003'}]`, a
 local Gramps Web installs from there.
+
+## Releasing the tools
+
+The checks and scripts are published to npm as `@gramps-web/plugin-tools`.
+To release a version, raise `version` in `package.json` and push a tag
+`tools-v<version>`. The Release tools workflow tests and stages the
+package, and a maintainer approves it under Staged Packages on npmjs.com.
