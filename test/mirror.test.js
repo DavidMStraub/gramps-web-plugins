@@ -275,8 +275,14 @@ describe('planning the builds', () => {
     ...overrides,
   })
 
-  const github = ({id = 42, fullName, releases = [], commits = {}} = {}) => ({
-    repo: vi.fn(async repo => ({id, full_name: fullName ?? repo})),
+  const github = ({
+    id = 42,
+    fullName,
+    license = {spdx_id: 'MIT'},
+    releases = [],
+    commits = {},
+  } = {}) => ({
+    repo: vi.fn(async repo => ({id, full_name: fullName ?? repo, license})),
     releases: vi.fn(async () => releases),
     commit: vi.fn(async (repo, tag) => commits[tag] ?? SHA),
   })
@@ -302,6 +308,7 @@ describe('planning the builds', () => {
       {
         repo: 'owner/repo',
         repoId: 42,
+        license: 'MIT',
         tag: 'v2.0.0',
         sha: SHA2,
         notes: 'Notes for v2.0.0',
@@ -310,6 +317,17 @@ describe('planning the builds', () => {
       expect.objectContaining({tag: 'v3.0.0', sha: SHA3}),
     ])
   })
+
+  it.each([[null], [{spdx_id: 'NOASSERTION'}], [{spdx_id: 'CC-BY-NC-4.0'}]])(
+    'skips a repository without an open source licence: %j',
+    async license => {
+      const plan = await planReleases(listing, empty, {
+        github: github({license, releases: [release('v1.0.0')]}),
+      })
+      expect(plan.builds).toEqual([])
+      expect(plan.errors[0]).toMatch(/owner\/repo has no open source licence/)
+    }
+  )
 
   it('requires a release for a new plugin where asked', async () => {
     const options = {github: github({releases: []}), requireRelease: true}
@@ -674,5 +692,38 @@ describe('withdrawals', () => {
       listed: [],
     })
     expect(readWithdrawn()).toEqual([])
+  })
+})
+
+describe('licences', () => {
+  it('records the licence of the newest release', async () => {
+    await publish('p1', {}, {license: 'MIT'})
+    expect(readIndex(mirror()).plugins[0].license).toBe('MIT')
+    await publish(
+      'p2',
+      {code: `${CODE}// 2\n`, manifestData: manifest({version: '2.0.0'})},
+      {
+        tag: 'v2.0.0',
+        sha: SHA2,
+        date: '2026-02-01T00:00:00Z',
+        license: 'GPL-3.0',
+      }
+    )
+    expect(readIndex(mirror()).plugins[0].license).toBe('GPL-3.0')
+  })
+
+  it('keeps the newest licence when an older release is published later', async () => {
+    await publish(
+      'p2',
+      {code: `${CODE}// 2\n`, manifestData: manifest({version: '2.0.0'})},
+      {
+        tag: 'v2.0.0',
+        sha: SHA2,
+        date: '2026-02-01T00:00:00Z',
+        license: 'GPL-3.0',
+      }
+    )
+    await publish('p1', {}, {license: 'MIT'})
+    expect(readIndex(mirror()).plugins[0].license).toBe('GPL-3.0')
   })
 })

@@ -11,7 +11,9 @@ install in Gramps Web.
 
 1. Create your plugin's repository from the
    [plugin template](https://github.com/DavidMStraub/gramps-web-plugin-template),
-   then develop and test your plugin as its README describes.
+   then develop and test your plugin as its README describes. The
+   repository needs an open source licence, such as the template's MIT
+   licence.
 2. Publish a GitHub release whose tag is the manifest's `version`, such as
    `1.0.0` or `v1.0.0`.
 3. Open a pull request adding your repository to `plugins.yaml`:
@@ -41,9 +43,9 @@ publishes its `dist/plugin.js` and `manifest.json`:
 /withdrawn.json
 ```
 
-`index.json` lists every plugin with its versions, newest first, each with
-its commit, the hash of its code, the plugin API it needs and its release
-notes. Gramps Web installs the newest version that its plugin API supports.
+`index.json` lists every plugin with its licence and its versions, newest
+first, each with its commit, the hash of its code, the plugin API it needs
+and its release notes. Gramps Web installs the newest version that its plugin API supports.
 
 The checks:
 
@@ -58,6 +60,11 @@ The checks:
   is ignored.
 - A repository that is renamed or transferred, or replaced by another one
   under the same name, is not published until the listing is updated.
+- The repository must have an open source licence that GitHub recognises,
+  such as MIT, Apache-2.0, the BSD licences, MPL-2.0 or the GPL family
+  (see `OPEN_SOURCE_LICENSES` in `mirror.mjs`). Plugins run with their
+  users' permissions, so their code must be open to read, and to fix or
+  carry on if the author stops.
 
 A release that fails to build or does not pass the checks is left out and
 not tried again; the workflow run fails once so the maintainers notice. To

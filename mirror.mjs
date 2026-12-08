@@ -36,6 +36,29 @@ const API_PATTERN = /^\d+\.\d+$/
 const MAX_CODE_BYTES = 5 * 1024 * 1024
 const MAX_NOTES_LENGTH = 20000
 
+// Open source licences, as GitHub's licence detection names them. A plugin
+// runs with its users' permissions, so its code must be open to read, fix
+// and carry on.
+export const OPEN_SOURCE_LICENSES = [
+  '0BSD',
+  'AGPL-3.0',
+  'Apache-2.0',
+  'BSD-2-Clause',
+  'BSD-3-Clause',
+  'BSL-1.0',
+  'EPL-2.0',
+  'EUPL-1.2',
+  'GPL-2.0',
+  'GPL-3.0',
+  'ISC',
+  'LGPL-2.1',
+  'LGPL-3.0',
+  'MIT',
+  'MPL-2.0',
+  'Unlicense',
+  'Zlib',
+]
+
 // Only a repository's newest releases are considered, and only so many
 // builds run at once; the rest follow in later runs
 export const RELEASES_PER_REPO = 10
@@ -225,11 +248,12 @@ export function applyWithdrawals(
 
 // Finds the releases to build: those of the listed repositories that the
 // index does not have yet. `github` answers
-//   repo(repo)         -> {id, full_name}
+//   repo(repo)         -> {id, full_name, license: {spdx_id}}
 //   releases(repo)     -> [{tag_name, draft, prerelease, body, published_at}]
 //   commit(repo, tag)  -> the commit SHA the tag points to
-// Returns {builds: [{repo, repoId, tag, sha, notes, date}], errors}; a
-// repository with a problem is skipped and reported. With `requireRelease`,
+// Returns {builds: [{repo, repoId, license, tag, sha, notes, date}],
+// errors}; a repository with a problem, such as no open source licence, is
+// skipped and reported. With `requireRelease`,
 // as for a pull request adding a plugin, a listed repository without any
 // version to publish is reported too.
 export async function planReleases(
@@ -252,6 +276,14 @@ export async function planReleases(
       if (info.full_name.toLowerCase() !== repo.toLowerCase()) {
         throw new Error(
           `is now ${info.full_name}; list it under its new name to publish it again`
+        )
+      }
+      const license = info.license?.spdx_id
+      if (!OPEN_SOURCE_LICENSES.includes(license)) {
+        throw new Error(
+          `has no open source licence that GitHub recognises (${
+            license ?? 'none'
+          })`
         )
       }
       const known = index.plugins.find(plugin => plugin.id === repo)
@@ -285,6 +317,7 @@ export async function planReleases(
           builds.push({
             repo,
             repoId: info.id,
+            license,
             tag,
             sha,
             notes: (release.body ?? '').slice(0, MAX_NOTES_LENGTH),
@@ -314,7 +347,7 @@ export async function publishRelease({
   manifestPath,
   build,
 }) {
-  const {repo: id, repoId, tag, sha, notes = '', date} = build
+  const {repo: id, repoId, license, tag, sha, notes = '', date} = build
   if (!ID_PATTERN.test(id ?? '')) {
     throw new Error(`invalid plugin ID: ${id}`)
   }
@@ -390,12 +423,18 @@ export async function publishRelease({
   )
   // the plugin is described by its newest release
   const newest = versions[0] === version || !plugin?.name ? manifest : plugin
+  // and has the licence of its newest release
+  const pluginLicense =
+    versions[0] === version
+      ? license ?? plugin?.license
+      : plugin?.license ?? license
   const entry = {
     id,
     repoId: plugin?.repoId ?? repoId,
     key: manifest.key,
     name: newest.name,
     description: newest.description,
+    ...(pluginLicense ? {license: pluginLicense} : {}),
     versions,
     ...(plugin?.rejected ? {rejected: plugin.rejected} : {}),
   }
