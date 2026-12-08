@@ -1,3 +1,32 @@
 {
-  "plugins": []
+  "plugins": [
+    {
+      "id": "DavidMStraub/gramps-web-plugin-data-entry",
+      "repoId": 1488583112,
+      "key": "data-entry",
+      "name": "Data entry",
+      "description": "Enter a family in one go: parents, new or from the tree, the marriage and the children.",
+      "license": "MIT",
+      "versions": [
+        {
+          "version": "0.1.1",
+          "tag": "v0.1.1",
+          "sha": "07b45a234a0428693c3b84f4bdcd11ca83657a70",
+          "sha256": "54243833b0d6887ebe155486abb02dfa3f9bd5aa710e70cebf98bd00493e8e2f",
+          "pluginApi": "1.0",
+          "date": "2026-12-08T17:29:36Z",
+          "notes": "Uses the plugin SDK 0.1.1 and the plugin tools 0.2.0. No changes for users."
+        },
+        {
+          "version": "0.1.0",
+          "tag": "v0.1.0",
+          "sha": "ba618649e8a9fcddf7dcc975de579c36b49fbe1d",
+          "sha256": "54243833b0d6887ebe155486abb02dfa3f9bd5aa710e70cebf98bd00493e8e2f",
+          "pluginApi": "1.0",
+          "date": "2026-12-08T14:31:12Z",
+          "notes": "First release: enter a family with its parents (new or already in the tree), the relationship and marriage date, and its children, saved in one go."
+        }
+      ]
+    }
+  ]
 }
