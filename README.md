@@ -38,6 +38,7 @@ publishes its `dist/plugin.js` and `manifest.json`:
 /<owner>/<repo>/<sha>/plugin.js
 /<owner>/<repo>/<sha>/manifest.json
 /index.json
+/withdrawn.json
 ```
 
 `index.json` lists every plugin with its versions, newest first, each with
@@ -65,6 +66,22 @@ fix it, the author publishes a new release.
 Plugin code only runs in the build job, inside a throwaway container,
 without token permissions or secrets. The job that publishes only reads
 what was built.
+
+## Withdrawing a release
+
+A maintainer withdraws a harmful release by adding it to `plugins.yaml`:
+
+```yaml
+withdrawn:
+  - repo: owner/repo
+    version: '1.2.0' # leave out to withdraw every version
+    reason: Deletes notes when opened
+```
+
+The files stay published, but `withdrawn.json` lists their hashes, and
+Gramps Web refuses to load them and shows the reason instead. Owners are
+offered the newest version that is not withdrawn. To withdraw a plugin for
+good, also remove it from `plugins`; its withdrawal keeps applying.
 
 ## Running your own mirror
 

@@ -3,10 +3,12 @@
 //   <mirror>/<owner>/<repo>/<sha>/plugin.js
 //   <mirror>/<owner>/<repo>/<sha>/manifest.json
 //   <mirror>/index.json
+//   <mirror>/withdrawn.json
 //
 // The listing names repositories; each of their GitHub releases is built
 // and published as a version. Published versions are never changed or
-// removed, since trees pin them. A plugin's key and its repository's GitHub
+// removed, since trees pin them; a version the listing withdraws is marked,
+// and Gramps Web no longer loads it. A plugin's key and its repository's GitHub
 // ID are fixed by its first release, and a release tag's commit once it is
 // published.
 //
@@ -124,6 +126,101 @@ export function readListing(listing) {
     repos.push(repo)
   })
   return repos
+}
+
+// Reads the withdrawals in the listing, {withdrawn: [{repo, version,
+// reason}]}. Without a version, every version of the plugin is withdrawn.
+export function readWithdrawals(listing) {
+  const withdrawn = listing?.withdrawn ?? []
+  if (!Array.isArray(withdrawn)) {
+    throw new Error('withdrawn in the listing is not a list')
+  }
+  return withdrawn.map(item => {
+    const repo = item?.repo
+    if (!ID_PATTERN.test(repo ?? '')) {
+      throw new Error(`invalid repo in withdrawn: ${repo}`)
+    }
+    if (typeof item.reason !== 'string' || !item.reason.trim()) {
+      throw new Error(`${repo}: a withdrawal needs a reason`)
+    }
+    if (
+      item.version !== undefined &&
+      item.version !== null &&
+      (typeof item.version !== 'string' || !item.version)
+    ) {
+      // YAML reads 1.0 as a number
+      throw new Error(`${repo}: put the withdrawn version in quotes`)
+    }
+    return {
+      repo,
+      ...(item.version ? {version: item.version} : {}),
+      reason: item.reason.trim(),
+    }
+  })
+}
+
+const isWithdrawn = (withdrawal, id, version) =>
+  withdrawal.repo === id &&
+  (withdrawal.version === undefined || withdrawal.version === version.version)
+
+function readWithdrawn(mirrorDir) {
+  const path = join(mirrorDir, 'withdrawn.json')
+  return existsSync(path)
+    ? JSON.parse(readFileSync(path, 'utf8')).withdrawn
+    : []
+}
+
+// Marks the withdrawn versions in index.json and writes withdrawn.json,
+// which Gramps Web checks before it loads a plugin: [{id, version, reason,
+// sha256}], without a version for a whole plugin. The hashes of a plugin
+// that is no longer listed come from `known`, the index before pruning, or
+// from the previous withdrawn.json.
+export function applyWithdrawals(
+  mirrorDir,
+  withdrawals,
+  known = {plugins: []}
+) {
+  const index = readIndex(mirrorDir)
+  const previous = readWithdrawn(mirrorDir)
+  const entries = withdrawals.map(withdrawal => {
+    const versions = [...known.plugins, ...index.plugins]
+      .filter(plugin => plugin.id === withdrawal.repo)
+      .flatMap(plugin => plugin.versions ?? [])
+      .filter(version => isWithdrawn(withdrawal, withdrawal.repo, version))
+    const before = previous.find(
+      entry =>
+        entry.id === withdrawal.repo && entry.version === withdrawal.version
+    )
+    const sha256 = [
+      ...new Set([
+        ...(before?.sha256 ?? []),
+        ...versions.map(version => version.sha256),
+      ]),
+    ].sort()
+    return {
+      id: withdrawal.repo,
+      ...(withdrawal.version ? {version: withdrawal.version} : {}),
+      reason: withdrawal.reason,
+      sha256,
+    }
+  })
+  index.plugins.forEach(plugin => {
+    plugin.versions?.forEach(version => {
+      const withdrawal = withdrawals.find(w =>
+        isWithdrawn(w, plugin.id, version)
+      )
+      if (withdrawal) {
+        version.withdrawn = withdrawal.reason
+      } else {
+        delete version.withdrawn
+      }
+    })
+  })
+  writeIndex(mirrorDir, index)
+  writeFileSync(
+    join(mirrorDir, 'withdrawn.json'),
+    `${JSON.stringify({withdrawn: entries}, null, 2)}\n`
+  )
 }
 
 // Finds the releases to build: those of the listed repositories that the
@@ -262,7 +359,10 @@ export async function publishRelease({
   }
 
   const dir = join(mirrorDir, ...id.split('/'), sha)
-  const files = {'plugin.js': code, 'manifest.json': Buffer.from(manifestText)}
+  const files = {
+    'plugin.js': code,
+    'manifest.json': Buffer.from(manifestText),
+  }
   if (existsSync(dir)) {
     Object.entries(files).forEach(([name, content]) => {
       if (!readFileSync(join(dir, name)).equals(content)) {
@@ -330,9 +430,17 @@ export function pruneIndex(mirrorDir, ids) {
 // <artifacts>/plugin-<i>/{plugin.js,manifest.json}, after dropping plugins
 // the listing no longer names from the index. A release that failed to
 // build or does not pass the checks is left out and recorded as rejected.
-// Returns the errors, including those of the plan.
-export async function publishAll({mirrorDir, artifactsDir, plan, listed}) {
+// Finally, the withdrawals are applied. Returns the errors, including those
+// of the plan.
+export async function publishAll({
+  mirrorDir,
+  artifactsDir,
+  plan,
+  listed,
+  withdrawals = [],
+}) {
   mkdirSync(mirrorDir, {recursive: true})
+  const known = readIndex(mirrorDir)
   // first, so that a key a removed plugin used is free again
   pruneIndex(mirrorDir, listed)
   const errors = [...plan.errors]
@@ -354,6 +462,7 @@ export async function publishAll({mirrorDir, artifactsDir, plan, listed}) {
       errors.push(error.message)
     }
   }
+  applyWithdrawals(mirrorDir, withdrawals, known)
   return errors
 }
 

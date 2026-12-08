@@ -6,3 +6,7 @@
 # Once it is listed, each GitHub release of the repository is published as a
 # new version.
 plugins: []
+
+# Releases Gramps Web must no longer load; see "Withdrawing a release" in
+# the README
+withdrawn: []

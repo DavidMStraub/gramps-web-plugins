@@ -12,6 +12,7 @@ import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {
   RELEASES_PER_REPO,
+  applyWithdrawals,
   checkPlugin,
   githubApi,
   planReleases,
@@ -20,6 +21,7 @@ import {
   pruneIndex,
   readIndex,
   readListing,
+  readWithdrawals,
   rejectRelease,
   tagMatchesVersion,
 } from '../mirror.mjs'
@@ -246,7 +248,9 @@ describe('publishing a release', () => {
 describe('the listing', () => {
   it('reads repositories, also as plain strings', () => {
     expect(
-      readListing({plugins: [{repo: 'a/one'}, 'b/two', {repo: 'c/.github'}]})
+      readListing({
+        plugins: [{repo: 'a/one'}, 'b/two', {repo: 'c/.github'}],
+      })
     ).toEqual(['a/one', 'b/two', 'c/.github'])
   })
 
@@ -314,7 +318,9 @@ describe('planning the builds', () => {
     // a plugin with published versions needs no new release
     const published = await planReleases(
       listing,
-      {plugins: [{id: 'owner/repo', repoId: 42, versions: [{tag: 'v1'}]}]},
+      {
+        plugins: [{id: 'owner/repo', repoId: 42, versions: [{tag: 'v1'}]}],
+      },
       options
     )
     expect(published.errors).toEqual([])
@@ -392,7 +398,10 @@ describe('planning the builds', () => {
 
   it('stops publishing a repository that was renamed or moved', async () => {
     const plan = await planReleases(listing, empty, {
-      github: github({fullName: 'someone/else', releases: [release('v1.0.0')]}),
+      github: github({
+        fullName: 'someone/else',
+        releases: [release('v1.0.0')],
+      }),
     })
     expect(plan.builds).toEqual([])
     expect(plan.errors[0]).toMatch(/is now someone\/else/)
@@ -549,5 +558,121 @@ describe('the GitHub API', () => {
   it('reports what it could not read', async () => {
     const api = githubApi('', async () => ({ok: false, status: 404}))
     await expect(api.repo('owner/repo')).rejects.toThrow(/404/)
+  })
+})
+
+describe('withdrawals', () => {
+  const readWithdrawn = () =>
+    JSON.parse(readFileSync(join(mirror(), 'withdrawn.json'), 'utf8')).withdrawn
+
+  const publishTwo = async () => {
+    await publish('p1')
+    await publish(
+      'p2',
+      {code: `${CODE}// 2\n`, manifestData: manifest({version: '2.0.0'})},
+      {tag: 'v2.0.0', sha: SHA2, date: '2026-02-01T00:00:00Z'}
+    )
+    return readIndex(mirror()).plugins[0].versions
+  }
+
+  it('reads withdrawals from the listing', () => {
+    expect(
+      readWithdrawals({
+        plugins: [],
+        withdrawn: [
+          {repo: 'a/one', version: '1.0.0', reason: ' Deletes notes '},
+          {repo: 'b/two', reason: 'Abandoned'},
+        ],
+      })
+    ).toEqual([
+      {repo: 'a/one', version: '1.0.0', reason: 'Deletes notes'},
+      {repo: 'b/two', reason: 'Abandoned'},
+    ])
+    expect(readWithdrawals({plugins: []})).toEqual([])
+  })
+
+  it.each([
+    [{withdrawn: 'x'}, /not a list/],
+    [{withdrawn: [{repo: 'nope', reason: 'x'}]}, /invalid repo/],
+    [{withdrawn: [{repo: 'a/one'}]}, /needs a reason/],
+    [{withdrawn: [{repo: 'a/one', reason: ' '}]}, /needs a reason/],
+    [{withdrawn: [{repo: 'a/one', version: 1, reason: 'x'}]}, /quotes/],
+  ])('refuses the withdrawals %j', (listing, error) => {
+    expect(() => readWithdrawals(listing)).toThrow(error)
+  })
+
+  it('withdraws one version', async () => {
+    const [v2, v1] = await publishTwo()
+    applyWithdrawals(mirror(), [
+      {repo: 'owner/repo', version: '1.0.0', reason: 'Deletes notes'},
+    ])
+    const [plugin] = readIndex(mirror()).plugins
+    expect(plugin.versions.map(v => v.withdrawn)).toEqual([
+      undefined,
+      'Deletes notes',
+    ])
+    expect(readWithdrawn()).toEqual([
+      {
+        id: 'owner/repo',
+        version: '1.0.0',
+        reason: 'Deletes notes',
+        sha256: [v1.sha256],
+      },
+    ])
+    expect(v2.sha256).not.toBe(v1.sha256)
+  })
+
+  it('withdraws every version of a plugin', async () => {
+    const versions = await publishTwo()
+    applyWithdrawals(mirror(), [{repo: 'owner/repo', reason: 'Abandoned'}])
+    const [plugin] = readIndex(mirror()).plugins
+    expect(plugin.versions.every(v => v.withdrawn === 'Abandoned')).toBe(true)
+    expect(readWithdrawn()[0].sha256).toEqual(
+      versions.map(v => v.sha256).sort()
+    )
+  })
+
+  it('lifts a withdrawal the listing no longer has', async () => {
+    await publishTwo()
+    applyWithdrawals(mirror(), [{repo: 'owner/repo', reason: 'Abandoned'}])
+    applyWithdrawals(mirror(), [])
+    const [plugin] = readIndex(mirror()).plugins
+    expect(plugin.versions.some(v => 'withdrawn' in v)).toBe(false)
+    expect(readWithdrawn()).toEqual([])
+  })
+
+  it('keeps the hashes of a plugin the listing dropped', async () => {
+    const versions = await publishTwo()
+    const withdrawals = [{repo: 'owner/repo', reason: 'Malware'}]
+    // withdrawn and removed from the listing in the same run
+    await publishAll({
+      mirrorDir: mirror(),
+      artifactsDir: join(root, 'artifacts'),
+      plan: {builds: [], errors: []},
+      listed: [],
+      withdrawals,
+    })
+    const hashes = versions.map(v => v.sha256).sort()
+    expect(readIndex(mirror()).plugins).toEqual([])
+    expect(readWithdrawn()[0].sha256).toEqual(hashes)
+    // and in later runs, when the index has forgotten the plugin
+    await publishAll({
+      mirrorDir: mirror(),
+      artifactsDir: join(root, 'artifacts'),
+      plan: {builds: [], errors: []},
+      listed: [],
+      withdrawals,
+    })
+    expect(readWithdrawn()[0].sha256).toEqual(hashes)
+  })
+
+  it('writes an empty list without withdrawals', async () => {
+    await publishAll({
+      mirrorDir: mirror(),
+      artifactsDir: join(root, 'artifacts'),
+      plan: {builds: [], errors: []},
+      listed: [],
+    })
+    expect(readWithdrawn()).toEqual([])
   })
 })
