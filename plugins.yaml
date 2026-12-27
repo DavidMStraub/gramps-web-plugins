@@ -7,6 +7,7 @@
 # new version.
 plugins:
   - repo: DavidMStraub/gramps-web-plugin-data-entry
+  - repo: elig-45/gramps-web-plugin-anniversaries
 
 # Releases Gramps Web must no longer load; see "Withdrawing a release" in
 # the README
