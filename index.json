@@ -27,6 +27,25 @@
           "notes": "First release: enter a family with its parents (new or already in the tree), the relationship and marriage date, and its children, saved in one go."
         }
       ]
+    },
+    {
+      "id": "elig-45/gramps-web-plugin-anniversaries",
+      "repoId": 1509978695,
+      "key": "anniversaries",
+      "name": "Anniversaries calendar",
+      "description": "A four-week list and calendar of family tree anniversaries.",
+      "license": "AGPL-3.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "tag": "v0.1.0",
+          "sha": "5d07f1dd5cad7a43fa0bbe7c0a9936d4ac321dc3",
+          "sha256": "ca07195d75038311e71faf3befa9956e4fd433432c656cc8b9e6b81a56d27a70",
+          "pluginApi": "1.0",
+          "date": "2026-12-27T01:23:18Z",
+          "notes": "Initial release of the standalone four-week Anniversaries calendar plugin for Gramps Web.\r\n\r\n- List and calendar views with four-week navigation.\r\n- Birth, Marriage and Death anniversaries from the existing `/api/events/` endpoint.\r\n- Exact-date recurrences, leap-day fallback, participant links and milestone highlighting.\r\n\r\nRequires an experimental Gramps Web build with plugin API 1.0. "
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "key": "anniversaries",
+  "name": "Anniversaries calendar",
+  "description": "A four-week list and calendar of family tree anniversaries.",
+  "version": "0.1.0",
+  "pluginApi": "1.0"
+}
