@@ -46,6 +46,34 @@
           "notes": "Initial release of the standalone four-week Anniversaries calendar plugin for Gramps Web.\r\n\r\n- List and calendar views with four-week navigation.\r\n- Birth, Marriage and Death anniversaries from the existing `/api/events/` endpoint.\r\n- Exact-date recurrences, leap-day fallback, participant links and milestone highlighting.\r\n\r\nRequires an experimental Gramps Web build with plugin API 1.0. "
         }
       ]
+    },
+    {
+      "id": "varunsudarshan/gramps-kinship",
+      "repoId": 1515127992,
+      "key": "kinship",
+      "name": "Kinship",
+      "description": "A modern, interactive family tree. Focus on anyone to see how relatives are connected, and add or link family members directly from the chart.",
+      "license": "MIT",
+      "versions": [
+        {
+          "version": "1.1.2",
+          "tag": "v1.1.2",
+          "sha": "8e58582e4740e41a6ab931fb81bcc0a40ae3d3fe",
+          "sha256": "8e5f46b7dd9452112aeb1857b730ef5d89370f965fcb198105bfe53e1d4d55c1",
+          "pluginApi": "1.0",
+          "date": "2026-12-28T13:30:54Z",
+          "notes": "Kinship is an interactive family tree for Gramps Web. Select someone to see how relatives are connected, then use **+** on any card to add or link a family member.\n\n[Try the live demo](https://varunsudarshan.github.io/gramps-kinship/) · [Setup guide](https://github.com/varunsudarshan/gramps-kinship/blob/v1.1.2/docs/guide.md#installation)\n\n## Changes\n\n- Updated the plugin description to highlight relationship views and adding relatives from the chart.\n- Included the version in the bundle header so self-hosted mirrors can keep separate manifests for releases with identical application code.\n\nThe tree and editing behavior are unchanged from 1.1.1. Download **kinship-1.1.2.zip** for the self-hosted mirror, setup guide and offline demo.\n"
+        },
+        {
+          "version": "1.1.1",
+          "tag": "v1.1.1",
+          "sha": "c06b8671f17e3608044ec81fe501703ba7826e64",
+          "sha256": "85387074c20ebf23ef95549c01e075ead7c3d3f6200e3d94e85966111439ce1a",
+          "pluginApi": "1.0",
+          "date": "2026-12-28T13:02:18Z",
+          "notes": "Kinship brings an interactive relationship tree to Gramps Web. Search by name or ID, follow a path between relatives, or use **+** on a person’s card to add or link family members.\n\n[Try the fictional demo](https://varunsudarshan.github.io/gramps-kinship/) · [Installation instructions](https://github.com/varunsudarshan/gramps-kinship/tree/v1.1.1#installation)\n\n## Installing\n\nDownload **kinship-1.1.1.zip** for the self-hosted mirror, sample configuration, plugin bundle and offline demo. The individual files are available for mirror maintainers. Tested on Gramps Web 26.12.1 with plugin API 1.0.\n\n## Changes\n\n- Search results open the selected person's Family view with a click, tap or keyboard selection.\n- Selecting a result during a refresh keeps the selected person in view.\n- Includes two-finger pinch zoom, drag to pan, light and dark themes, and relationship paths.\n\nIf you already run Kinship 1.1.1, this release has the same plugin bundle. No tree migration is needed.\n"
+        }
+      ]
     }
   ]
 }
