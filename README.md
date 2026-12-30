@@ -54,15 +54,17 @@ publishes its `dist/plugin.js` and `manifest.json` to
 /withdrawn.json
 ```
 
-`index.json` lists every plugin with its licence and its versions, newest
-first, each with its commit, the hash of its code, the plugin API it needs
-and its release notes. Gramps Web installs the newest version that its plugin API supports.
+`index.json` lists every plugin with its licence, the translations of its
+name and description, and its versions, newest first, each with its commit,
+the hash of its code, the plugin API it needs and its release notes. Gramps Web installs the newest version that its plugin API supports.
 
 The checks:
 
 - `plugin.js` must not contain `import` statements or `import()`, since
   Gramps Web checks the file against a hash and nothing it loaded would be
   checked.
+- `translations` in the manifest, if present, must be an object by language
+  code, such as `de` or `pt_BR`, with a `name`, a `description` or both.
 - The release tag must name the manifest's `version`.
 - A plugin's `key` is set by its first release and cannot change; each key
   is used by one plugin per mirror.

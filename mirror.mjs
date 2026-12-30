@@ -32,6 +32,9 @@ export const ID_PATTERN =
   /^[A-Za-z0-9][A-Za-z0-9-]*\/(?!\.\.?$)[A-Za-z0-9_.-]+$/
 export const SHA_PATTERN = /^[0-9a-f]{40}$/
 const TAG_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/
+// language codes as Gramps Web names them, such as de or pt_BR
+const LANG_PATTERN = /^[a-z]{2,3}(_[A-Z]{2})?$/
+const TRANSLATED_FIELDS = ['name', 'description']
 const API_PATTERN = /^\d+\.\d+$/
 const MAX_CODE_BYTES = 5 * 1024 * 1024
 const MAX_NOTES_LENGTH = 20000
@@ -64,6 +67,38 @@ export const OPEN_SOURCE_LICENSES = [
 export const RELEASES_PER_REPO = 10
 export const MAX_BUILDS = 20
 
+const isObject = value =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+// `translations`, optional, is {<lang>: {name, description}}, each field
+// optional too
+function checkTranslations(translations) {
+  if (translations === undefined) {
+    return
+  }
+  if (!isObject(translations)) {
+    throw new Error('translations in manifest.json is not an object')
+  }
+  Object.entries(translations).forEach(([lang, fields]) => {
+    if (!LANG_PATTERN.test(lang)) {
+      throw new Error(
+        `invalid language in translations in manifest.json: ${lang}; use e.g. "de" or "pt_BR"`
+      )
+    }
+    if (!isObject(fields)) {
+      throw new Error(`translations.${lang} in manifest.json is not an object`)
+    }
+    TRANSLATED_FIELDS.forEach(field => {
+      const text = fields[field]
+      if (text !== undefined && (typeof text !== 'string' || !text)) {
+        throw new Error(
+          `translations.${lang}.${field} in manifest.json is not a text`
+        )
+      }
+    })
+  })
+}
+
 export function checkManifest(manifest) {
   const {key} = manifest ?? {}
   if (
@@ -87,6 +122,7 @@ export function checkManifest(manifest) {
       'manifest.json needs pluginApi as "<major>.<minor>", e.g. "1.0"'
     )
   }
+  checkTranslations(manifest.translations)
 }
 
 // Checks a built plugin and returns its code and manifest. Used both by the
@@ -434,6 +470,7 @@ export async function publishRelease({
     key: manifest.key,
     name: newest.name,
     description: newest.description,
+    ...(newest.translations ? {translations: newest.translations} : {}),
     ...(pluginLicense ? {license: pluginLicense} : {}),
     versions,
     ...(plugin?.rejected ? {rejected: plugin.rejected} : {}),

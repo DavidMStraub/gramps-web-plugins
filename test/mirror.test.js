@@ -112,10 +112,24 @@ describe('checking a plugin', () => {
     [{name: ''}],
     [{pluginApi: 1}],
     [{pluginApi: '1'}],
+    [{translations: null}],
+    [{translations: []}],
+    [{translations: {'pt-BR': {name: 'x'}}}],
+    [{translations: {de: 'x'}}],
+    [{translations: {de: {name: ''}}}],
+    [{translations: {de: {description: 5}}}],
   ])('refuses the manifest %j', async overrides => {
     await expect(
       checkPlugin(built('p', {manifestData: manifest(overrides)}))
     ).rejects.toThrow()
+  })
+
+  it('accepts partial translations', async () => {
+    const translations = {de: {description: 'Eine Demo'}, pt_BR: {}}
+    const result = await checkPlugin(
+      built('p', {manifestData: manifest({translations})})
+    )
+    expect(result.manifest.translations).toEqual(translations)
   })
 
   it('refuses a missing build', async () => {
@@ -692,6 +706,38 @@ describe('withdrawals', () => {
       listed: [],
     })
     expect(readWithdrawn()).toEqual([])
+  })
+})
+
+describe('translations', () => {
+  const translations = {de: {name: 'Vorführung', description: 'Eine Demo'}}
+  const publishSecond = overrides =>
+    publish(
+      'p2',
+      {
+        code: `${CODE}// 2\n`,
+        manifestData: manifest({version: '2.0.0', ...overrides}),
+      },
+      {tag: 'v2.0.0', sha: SHA2, date: '2026-02-01T00:00:00Z'}
+    )
+
+  it('are those of the newest release', async () => {
+    await publish('p1')
+    expect(readIndex(mirror()).plugins[0]).not.toHaveProperty('translations')
+    await publishSecond({translations})
+    expect(readIndex(mirror()).plugins[0].translations).toEqual(translations)
+  })
+
+  it('are dropped when the newest release has none', async () => {
+    await publish('p1', {manifestData: manifest({translations})})
+    await publishSecond()
+    expect(readIndex(mirror()).plugins[0]).not.toHaveProperty('translations')
+  })
+
+  it('stay when an older release is published later', async () => {
+    await publishSecond({translations})
+    await publish('p1')
+    expect(readIndex(mirror()).plugins[0].translations).toEqual(translations)
   })
 })
 
