@@ -9,6 +9,7 @@ plugins:
   - repo: DavidMStraub/gramps-web-plugin-data-entry
   - repo: elig-45/gramps-web-plugin-anniversaries
   - repo: varunsudarshan/gramps-kinship
+  - repo: DavidMStraub/gramps-web-plugin-gov
 
 # Releases Gramps Web must no longer load; see "Withdrawing a release" in
 # the README
