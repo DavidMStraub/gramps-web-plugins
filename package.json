@@ -1,6 +1,6 @@
 {
   "name": "@gramps-web/plugin-tools",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Check Gramps Web plugins and build plugin mirrors",
   "license": "MIT",
   "repository": {
