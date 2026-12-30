@@ -6,8 +6,23 @@
       "key": "data-entry",
       "name": "Data entry",
       "description": "Enter a family in one go: parents, new or from the tree, the marriage and the children.",
+      "translations": {
+        "de": {
+          "name": "Dateneingabe",
+          "description": "Eine Familie in einem Schritt eingeben: Eltern (neu oder aus dem Stammbaum), Heirat und Kinder."
+        }
+      },
       "license": "MIT",
       "versions": [
+        {
+          "version": "0.1.2",
+          "tag": "v0.1.2",
+          "sha": "00c68ecc0148dca696004e98a33866fe43bbe5ce",
+          "sha256": "54243833b0d6887ebe155486abb02dfa3f9bd5aa710e70cebf98bd00493e8e2f",
+          "pluginApi": "1.0",
+          "date": "2026-12-30T15:07:24Z",
+          "notes": "## What's Changed\r\n* Translate the plugin's name and description to German by @DavidMStraub in https://github.com/DavidMStraub/gramps-web-plugin-data-entry/pull/1\r\n\r\n## New Contributors\r\n* @DavidMStraub made their first contribution in https://github.com/DavidMStraub/gramps-web-plugin-data-entry/pull/1\r\n\r\n**Full Changelog**: https://github.com/DavidMStraub/gramps-web-plugin-data-entry/compare/v0.1.1...v0.1.2"
+        },
         {
           "version": "0.1.1",
           "tag": "v0.1.1",
