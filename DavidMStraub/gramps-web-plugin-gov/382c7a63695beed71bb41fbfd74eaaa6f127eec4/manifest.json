@@ -1,0 +1,12 @@
+{
+  "key": "gov",
+  "name": "GOV",
+  "description": "Links places to GOV, the historical gazetteer of CompGen, shows historical names and divisions, and transfers data. For this, the browser contacts gov.genealogy.net directly: CompGen sees the IP address and the place searched for or linked.",
+  "version": "0.1.0",
+  "pluginApi": "1.1",
+  "translations": {
+    "de": {
+      "description": "Verknüpft Orte mit dem Geschichtlichen Ortsverzeichnis (GOV) von CompGen, zeigt historische Namen und Zugehörigkeiten und übernimmt Daten. Der Browser ruft dazu gov.genealogy.net direkt auf: CompGen sieht die IP-Adresse und den gesuchten oder verknüpften Ort."
+    }
+  }
+}

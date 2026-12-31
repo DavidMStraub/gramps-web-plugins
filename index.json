@@ -44,6 +44,30 @@
       ]
     },
     {
+      "id": "DavidMStraub/gramps-web-plugin-gov",
+      "repoId": 1518214811,
+      "key": "gov",
+      "name": "GOV",
+      "description": "Links places to GOV, the historical gazetteer of CompGen, shows historical names and divisions, and transfers data. For this, the browser contacts gov.genealogy.net directly: CompGen sees the IP address and the place searched for or linked.",
+      "translations": {
+        "de": {
+          "description": "Verknüpft Orte mit dem Geschichtlichen Ortsverzeichnis (GOV) von CompGen, zeigt historische Namen und Zugehörigkeiten und übernimmt Daten. Der Browser ruft dazu gov.genealogy.net direkt auf: CompGen sieht die IP-Adresse und den gesuchten oder verknüpften Ort."
+        }
+      },
+      "license": "MIT",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "tag": "v0.1.0",
+          "sha": "382c7a63695beed71bb41fbfd74eaaa6f127eec4",
+          "sha256": "92b5756704912da76df7bc4be70d49c53e803f80bb6aec203ddf45ccc0ffef76",
+          "pluginApi": "1.1",
+          "date": "2026-12-30T15:37:34Z",
+          "notes": "First release. Adds a section to place pages that connects places to [GOV](https://gov.genealogy.net), the historical gazetteer of CompGen.\n\n- **Link** a place by searching GOV for its name, or by entering a GOV ID or link. Places imported with the GetGOV Gramplet are already linked.\n- **View** its names, types, coordinates and population, and the administrative, church and court divisions it belonged to in a given year.\n- **Transfer** single names, the type or the coordinates to the place. Existing values are only replaced after confirmation.\n\nAvailable in English and German. Needs a version of Gramps Web later than 26.12.1.\n\n**Privacy:** the browser contacts gov.genealogy.net directly, so CompGen sees the user's IP address and the place searched for or linked.\n\nGOV's data is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).\n"
+        }
+      ]
+    },
+    {
       "id": "elig-45/gramps-web-plugin-anniversaries",
       "repoId": 1509978695,
       "key": "anniversaries",
