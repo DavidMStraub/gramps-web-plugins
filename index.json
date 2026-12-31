@@ -48,14 +48,23 @@
       "repoId": 1518214811,
       "key": "gov",
       "name": "GOV",
-      "description": "Links places to GOV, the historical gazetteer of CompGen, shows historical names and divisions, and transfers data. For this, the browser contacts gov.genealogy.net directly: CompGen sees the IP address and the place searched for or linked.",
+      "description": "Link places to CompGen's historical gazetteer GOV (gov.genealogy.net) and see their historical names and divisions.",
       "translations": {
         "de": {
-          "description": "Verknüpft Orte mit dem Geschichtlichen Ortsverzeichnis (GOV) von CompGen, zeigt historische Namen und Zugehörigkeiten und übernimmt Daten. Der Browser ruft dazu gov.genealogy.net direkt auf: CompGen sieht die IP-Adresse und den gesuchten oder verknüpften Ort."
+          "description": "Orte mit dem Geschichtlichen Ortsverzeichnis (GOV) von CompGen (gov.genealogy.net) verknüpfen und historische Namen und Zugehörigkeiten anzeigen."
         }
       },
       "license": "MIT",
       "versions": [
+        {
+          "version": "0.1.1",
+          "tag": "v0.1.1",
+          "sha": "228c9c09c8134084d4294a0fdadecdbf3e6c6342",
+          "sha256": "92b5756704912da76df7bc4be70d49c53e803f80bb6aec203ddf45ccc0ffef76",
+          "pluginApi": "1.1",
+          "date": "2026-12-31T09:47:52Z",
+          "notes": "Shorter description of the plugin in the list of plugins."
+        },
         {
           "version": "0.1.0",
           "tag": "v0.1.0",

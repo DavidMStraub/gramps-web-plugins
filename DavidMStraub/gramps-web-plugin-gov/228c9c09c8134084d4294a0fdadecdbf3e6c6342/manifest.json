@@ -1,0 +1,12 @@
+{
+  "key": "gov",
+  "name": "GOV",
+  "description": "Link places to CompGen's historical gazetteer GOV (gov.genealogy.net) and see their historical names and divisions.",
+  "version": "0.1.1",
+  "pluginApi": "1.1",
+  "translations": {
+    "de": {
+      "description": "Orte mit dem Geschichtlichen Ortsverzeichnis (GOV) von CompGen (gov.genealogy.net) verknüpfen und historische Namen und Zugehörigkeiten anzeigen."
+    }
+  }
+}
