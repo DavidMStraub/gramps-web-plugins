@@ -1,0 +1,17 @@
+{
+  "key": "tree-navigator",
+  "name": "Navigator",
+  "description": "Explore siblings across generations, inspect a family and edit relatives without leaving the tree.",
+  "version": "0.2.12",
+  "pluginApi": "1.1",
+  "translations": {
+    "uk": {
+      "name": "Навігатор",
+      "description": "Переглядайте братів і сестер у різних поколіннях, досліджуйте сім'ї та редагуйте відомості прямо на дереві."
+    },
+    "de": {
+      "name": "Navigator",
+      "description": "Finde Geschwister über mehrere Generationen hinweg, sieh dir Familien an und bearbeite Personendaten direkt im Stammbaum."
+    }
+  }
+}

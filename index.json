@@ -122,6 +122,44 @@
           "notes": "Kinship brings an interactive relationship tree to Gramps Web. Search by name or ID, follow a path between relatives, or use **+** on a person’s card to add or link family members.\n\n[Try the fictional demo](https://varunsudarshan.github.io/gramps-kinship/) · [Installation instructions](https://github.com/varunsudarshan/gramps-kinship/tree/v1.1.1#installation)\n\n## Installing\n\nDownload **kinship-1.1.1.zip** for the self-hosted mirror, sample configuration, plugin bundle and offline demo. The individual files are available for mirror maintainers. Tested on Gramps Web 26.12.1 with plugin API 1.0.\n\n## Changes\n\n- Search results open the selected person's Family view with a click, tap or keyboard selection.\n- Selecting a result during a refresh keeps the selected person in view.\n- Includes two-finger pinch zoom, drag to pan, light and dark themes, and relationship paths.\n\nIf you already run Kinship 1.1.1, this release has the same plugin bundle. No tree migration is needed.\n"
         }
       ]
+    },
+    {
+      "id": "vasylkuzenko/gramps-web-tree-navigator",
+      "repoId": 1520172001,
+      "key": "tree-navigator",
+      "name": "Navigator",
+      "description": "Explore siblings across generations, inspect a family and edit relatives without leaving the tree.",
+      "translations": {
+        "uk": {
+          "name": "Навігатор",
+          "description": "Переглядайте братів і сестер у різних поколіннях, досліджуйте сім'ї та редагуйте відомості прямо на дереві."
+        },
+        "de": {
+          "name": "Navigator",
+          "description": "Finde Geschwister über mehrere Generationen hinweg, sieh dir Familien an und bearbeite Personendaten direkt im Stammbaum."
+        }
+      },
+      "license": "AGPL-3.0",
+      "versions": [
+        {
+          "version": "0.2.13",
+          "tag": "v0.2.13",
+          "sha": "fcbd93b60126f8aba4219c9907fe03bde554f8b9",
+          "sha256": "0cb4251c10a83413b6358fa9768f3b05ee1c61c63f47c7052060218408cf5b2d",
+          "pluginApi": "1.1",
+          "date": "2027-01-01T13:31:10Z",
+          "notes": "The focused person’s name now appears beside the Navigator toolbar when space permits. The main menu and page header keep the localized plugin name."
+        },
+        {
+          "version": "0.2.12",
+          "tag": "v0.2.12",
+          "sha": "ad20f3e7ce4884d3f106b36c1a5ebb1a2f133526",
+          "sha256": "cc77587a24f8f85dce8d743d9880aba3b2dcdf44b68725aa70c6fa42c81d9fab",
+          "pluginApi": "1.1",
+          "date": "2027-01-01T04:28:52Z",
+          "notes": "Explore ancestors, descendants, partners and siblings in one interactive tree. View and edit family records with native Gramps Web components.\n\nRequires plugin API 1.1. Tested with Gramps Web 26.12.2."
+        }
+      ]
     }
   ]
 }
