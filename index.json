@@ -96,6 +96,25 @@
       ]
     },
     {
+      "id": "sunxiuguo/gramps-census-ledger",
+      "repoId": 1521571846,
+      "key": "census-ledger",
+      "name": "Census ledger (experimental preview)",
+      "description": "Review and create private new-person census transcriptions from one supported English local Forms definition; exact matching existing Source and Place required.",
+      "license": "MIT",
+      "versions": [
+        {
+          "version": "0.3.1",
+          "tag": "v0.3.1",
+          "sha": "da003ed03df0756a1209582c69db72dd2ef142ca",
+          "sha256": "5443642144f5252f7b569fe2b1d3e6f3348efb8d07dc5b43eb194d63fa5395d8",
+          "pluginApi": "1.1",
+          "date": "2027-01-02T10:14:01Z",
+          "notes": "This v0.3.1 release makes the narrowly scoped experimental plugin reviewable for the official plugin catalogue. It embeds the complete project and dependency license notices in the self-contained distributed JavaScript; application logic and locked dependency versions are unchanged from v0.3.0.\r\n\r\nValidation: independent 16/16 Node tests, locked build and official plugin-tools check; exact local versioned mirror installation and contributor opt-in; 18/18 actual browser checks including one native POST 201 and four exact private-object GETs, plus a mobile viewport. The compiled module SHA-256 is `5443642144f5252f7b569fe2b1d3e6f3348efb8d07dc5b43eb194d63fa5395d8`. All data are fictional.\r\n\r\nScope: only explicitly supported English Census definitions and genuinely new private Person records, existing matching Source and Place. Use a disposable synthetic tree for this experimental release. Existing-person linking, full Desktop GUI/save/sync, arbitrary definitions, production concurrency and real genealogy remain unverified. No official listing or production-use certification is implied."
+        }
+      ]
+    },
+    {
       "id": "varunsudarshan/gramps-kinship",
       "repoId": 1515127992,
       "key": "kinship",

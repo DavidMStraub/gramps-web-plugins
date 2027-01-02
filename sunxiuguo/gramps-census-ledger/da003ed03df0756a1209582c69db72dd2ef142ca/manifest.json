@@ -1,0 +1,7 @@
+{
+  "key": "census-ledger",
+  "name": "Census ledger (experimental preview)",
+  "description": "Review and create private new-person census transcriptions from one supported English local Forms definition; exact matching existing Source and Place required.",
+  "version": "0.3.1",
+  "pluginApi": "1.1"
+}
