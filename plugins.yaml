@@ -11,6 +11,7 @@ plugins:
   - repo: varunsudarshan/gramps-kinship
   - repo: DavidMStraub/gramps-web-plugin-gov
   - repo: vasylkuzenko/gramps-web-tree-navigator
+  - repo: sunxiuguo/gramps-census-ledger
 
 # Releases Gramps Web must no longer load; see "Withdrawing a release" in
 # the README
